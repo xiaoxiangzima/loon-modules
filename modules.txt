@@ -1,2 +1,3 @@
-# 输出名|上游地址（输出名建议用 ASCII，Loon 导入更稳）
+# 输出名|上游地址（输出名用 ASCII，Loon 导入更稳）
 ChinaTelecom|https://son.zhiaon.top/m/chinatelecom.sgmodule
+WeiboPure|https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/WeiboPure.sgmodule
