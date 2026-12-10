@@ -1,0 +1,74 @@
+#!name = 微博去广告与极致精简
+#!desc = v23：去掉点赞、评论后弹出的「完成点赞任务 获得 x 元 · 领取奖励」弹窗；删除「默认进关注」参数，首页默认进哪页按官方来。v22：修复轻享版在「极简模式」关闭「首页推荐」后首页空白的问题。v21：消息页「动态」删掉「微博任务」的「你完成了一项任务，快去领取奖励」等领红包通知；任务中心去掉活动大弹窗、回归红包等弹窗（任务、积分、提现照常）。v20：脚本同时兼容 Quantumult X（另有 WeiboPure.qx.conf），Surge 下效果不变。单模块同时接管「微博」与「微博轻享版（原国际版）」，无需再挂其他微博去广告模块。内置开屏/信息流/评论区/视频流去广告与双端「微博投票」水帖屏蔽、阻断点赞与刷视频突发「领金币/现金红包/限时宝箱」任务弹窗及桌面图标/底栏皮肤解锁；双端将推荐频道自动刷新周期推迟至60年（防32位整数溢出）并精准剔除微博大赏·精选等官方强塞活动栏，自由增删新频道不受限；阻断首页左上角超话入口切换与抽屉内容，首次进入搜索页直接去除顶部「错过了什么热搜」，去除视频半屏评论区左下角 AI 智搜圆钮，「我」页面只去每日签到排与不可关推广并完整跟随「更多功能」自由显隐；轻享版完整解锁「极简模式」15项本地持久化开关、个性图标并清除全部会员皇冠角标。
+#!author = Hey-sayiwanna
+#!system = iOS,iPadOS
+#!tag = Surge去广告
+#!date = 2026-12-09
+[Argument]
+隐藏顶栏推荐 = switch,false,tag=隐藏顶栏推荐,desc=隐藏顶栏推荐：0=保留顶栏「推荐」二字（默认），1=主版顶栏彻底隐藏「推荐」仅留「关注」
+锁定推荐频道 = switch,false,tag=锁定推荐频道,desc=锁定推荐频道：0=不锁定个人频道，你在App内可随时自由添加/删除/排序新频道，同时将频道自动刷新推迟60年并自动剔除微博大赏·精选等官方活动栏（默认推荐）；也可填 热门/实时/同城 强制固定
+屏蔽投票微博 = switch,true,tag=屏蔽投票微博,desc=屏蔽投票微博：1=在主版与轻享版关注、推荐/热门/实时/同城、探索发现、搜索、超话与视频流中自动过滤带「微博投票」卡片的水帖（含转发投票帖，不误伤带 AI 观点总结的普通微博，默认），0=保留
+热搜改单列 = switch,false,tag=热搜改单列,desc=热搜改单列：0=保留原版双列热搜样式（默认），1=改为单列显示完整长标题
+精简评论区 = switch,true,tag=精简评论区,desc=精简评论区：1=主版评论区对齐轻享版极简样式，去掉「首评」角标与全部会员皇冠/等级挂件（默认），0=保留原样
+我的页宫格 = input,"8",tag=我的页宫格,desc=我的页宫格：8=保留主版「我」页面完整两排8个图标（默认），4=仅留第一排4个图标（相册·赞收藏·浏览记录·草稿箱）
+精简我的页 = switch,true,tag=精简我的页,desc=精简我的页：1=去除VIP横幅与「每日签到/做任务」横排等不可关推广，默认底部只留「更多功能」栏，你在「更多功能」里开启的任何模块（如超话·钱包等）均原样显示（默认），0=仅去广告
+精简消息页 = switch,true,tag=精简消息页,desc=精简消息页：1=去掉消息页左上角「发现群」并隐藏钱包·活动·微博小秘书等营销通知夹（不影响动态页，默认），0=仅去广告
+去除AI智搜 = switch,true,tag=去除AI智搜,desc=去除AI智搜：1=移除帖子详情·视频半屏评论区左下角·搜索里的微博智搜/罗伯特AI图标及预载（默认），0=保留
+轻享消息动态 = switch,true,tag=轻享消息动态,desc=轻享消息动态：1=轻享版初始默认开启消息动态模式（后续你在轻享版「我->极简模式设置->极简模式」里拨动任意一项开关均由 Surge 本地持久化接管并实时生效，默认），0=初始默认关闭
+脚本引擎 = input,"jsc",tag=脚本引擎,desc=脚本引擎：jsc=极速高并发无排队（默认推荐），webview=兼容备用
+[Rule]
+DOMAIN,dns.weibo.cn,REJECT
+DOMAIN,spotlight.sinaimg.cn,REJECT
+URL-REGEX,^http:\/\/(?:[0-9]+\.){3}[0-9]+(?:\/v?\d+)?\/(?:sign_)?(?:(?:d|ss)[46]?|resolve)\?appkey=,REJECT
+DOMAIN-SUFFIX,api.touch-moblie.com,REJECT
+DOMAIN,huodong.weibo.cn,REJECT
+DOMAIN,adstrategy.biz.weibo.com,REJECT
+DOMAIN,kadmimage.biz.weibo.com,REJECT
+DOMAIN,adimg.uve.weibo.com,REJECT
+DOMAIN,adimg.vue.weibo.com,REJECT
+DOMAIN,fastimage.uve.weibo.com,REJECT
+DOMAIN,click.uve.weibo.com,REJECT
+DOMAIN,datacollection.uve.weibo.com,REJECT
+DOMAIN,preload-click.uve.weibo.com,REJECT
+DOMAIN,preload-impression.uve.weibo.com,REJECT
+DOMAIN,zymo.mps.weibo.com,REJECT
+DOMAIN,alitui.weibo.com,REJECT
+DOMAIN,alitui.weibo.com.cn,REJECT
+DOMAIN,wax.weibo.com,REJECT
+DOMAIN,wax.weibo.com.cn,REJECT
+DOMAIN,tui.weibo.com,REJECT
+DOMAIN,adpinpai.video.weibocdn.com,REJECT
+DOMAIN,game.weibo.com,REJECT
+DOMAIN,game.weibo.cn,REJECT
+DOMAIN,sbeacon.sina.com.cn,REJECT
+DOMAIN-SUFFIX,uve.weibo.com,DIRECT
+DOMAIN-SUFFIX,weibo.com,DIRECT
+DOMAIN-SUFFIX,weibocdn.com,DIRECT
+DOMAIN-SUFFIX,weibo.cn,DIRECT
+DOMAIN-SUFFIX,sinaimg.cn,DIRECT
+DOMAIN-SUFFIX,sina.cn,DIRECT
+DOMAIN-SUFFIX,sinajs.cn,DIRECT
+DOMAIN-SUFFIX,xdrun.com,DIRECT
+DOMAIN-SUFFIX,connect.qq.com,DIRECT
+[Rewrite]
+^https?:\/\/sdkmonitor\.biz\.weibo\.com\/common-resource(?:\?|$) reject-dict
+^https?:\/\/ai\.s\.weibo\.com\/api\/chat\/pm\/preload\.json reject-dict
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/direct_messages\/ai_may_be_ask_(?:show|generate)(?:\?|$) reject-dict
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/statuses\/container_timeline_topic\?(?:.*&)?(?:fid|flowId|fromlog)=232590_-_left_discovery reject-dict
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:!\/)?live\/media_homelist(?:\?|$) reject-dict
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:!\/task\/[\w\/]*|checkin\/(?:add|show|list|stream|popup|task|reward|info)|ug\/(?:checkin|task|gold|coin|incentive|welfare)\/[\w\/]*)(?:\?|$) reject-dict
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:ad\/[\w\/]*|comments\/bullet_screens|statuses\/(?:container_positive|push_info|friends\/bubble)|ug\/(?:checkin\/(?:list|stream)|read\/redpacket\/config)|push\/(?:daily|info)|!\/multimedia\/video\/red_package\/[\w\/]*|video\/(?:redpacket|tiny_video_info_show)|photo\/info|vote\/get_vote_detail|account\/recommend_interesttags|profile\/recommend_popuser)(?:\?|$) reject-dict
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:!\/chaohua\/discovery\/home_bottom\/switch|!\/huati\/(?:discovery_home_bottom_getdotinfo|mobile_discovery_searchchange)|!\/wbox\/\w+\/(?:home_bottom_modal|home_bottom_toast|interest_category)|!\/(?:search\/finder_nav_polling|sug\/list\/finderchange|was\/finder\/searchbarchange)|search\/finder_nav_polling|hot\/hours_spotlight)(?:\?|$) reject-dict
+^https?:\/\/weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=get_coopen_ads(?:&|$) reject-dict
+^https?:\/\/weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=get_searching_info(?:&|$) reject-dict
+^https?:\/\/weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=(?:hot_search_users|treehole)(?:&|$) reject-dict
+^https?:\/\/tqt\.weibo\.cn\/(?:api\/fortune\/decisionMaker|data\/collect\.php|sdk\/v\d+\/conf) reject-dict
+^https?:\/\/bootrealtime\.uve\.weibo\.com\/v\d+\/ad\/realtime reject-dict
+^https?:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/(?:get-lbs-cell-info\.php|sdkconfig\.php) reject-dict
+[Script]
+http-response ^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:push\/active|account\/login|device\/get|remind\/unread_count|client\/(?:publisher_list|abserver_list|get_grayfeature|interrupt)|!\/client\/light_skin|checkin\/[\w\/]*|groups\/(?:allgroups(?:\/v\d+)?|timeline)|cardlist|page|0?flowpage|flowlist|searchall|search\/(?:finder|container_discover|container_timeline)|!\/huati\/discovery_home_bottom_channels|container\/(?:asyn|get_item)|statuses\/(?:(?!.*[?&]c=weicoabroad)(?:container_detail(?=\?|$)|extend|show|longtext_show_batch)|container_detail_(?:comment|mix|forward)|container_timeline(?:_hot|_topic|_topicpage|_unread)?|unread_hot_timeline|unread_friends_timeline|unread_topic_timeline|friends\/timeline|friends_timeline|repost_timeline|video_mixtimeline)|\w{5}\/(?:statuses_unread_hot_timeline|timeline|cardlist)|comments\/(?:build_comments|mix_comments)|(?!.*[?&]c=weicoabroad)profile\/(?:me|userinfo|container_timeline|statuses\/tab|dealatt)|(?!.*[?&]c=weicoabroad)like\/set_like|friendships\/(?:create|destroy)|direct_messages\/user_list|messageflow\/notice|video\/(?:remind_info|home_channels|detail_frame|comment_half_screen|flow_video_list|flow_stream|flow_stream_cache|tiny_stream_video_list|full_screen_stream|tiny_stream_mid_detail|community_tab))(?:\?|$), script-path=https://gh-proxy.com/https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/Weibo/WeiboPure.v23.js, requires-body=true, timeout=5, argument=[{隐藏顶栏推荐},{锁定推荐频道},{屏蔽投票微博},{热搜改单列},{精简评论区},{我的页宫格},{精简我的页},{精简消息页},{去除AI智搜},{轻享消息动态}], tag=WeiboPure-Main
+http-response ^https?:\/\/(?:weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=(?!(?:get_coopen_ads|get_searching_info|hot_search_users|treehole|get_feedback|show|user_footprint_new|forbid_footprint)(?:&|$))\w+|new\.vip\.weibo\.cn\/(?:aj\/(?:appicon|iconstyle)\/\w+|littleskin\/preview)|dp\.im\.weibo\.cn\/entrance(?:\?|$)), script-path=https://gh-proxy.com/https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/Weibo/WeiboPure.v23.js, requires-body=true, timeout=5, argument=[{隐藏顶栏推荐},{锁定推荐频道},{屏蔽投票微博},{热搜改单列},{精简评论区},{我的页宫格},{精简我的页},{精简消息页},{去除AI智搜},{轻享消息动态}], tag=WeiboPure-IntlAndVip
+http-response ^https?:\/\/(?:bootpreload\.uve\.weibo\.com\/v\d+\/ad\/preload|sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkad\.php|wbapp\.uve\.weibo\.com\/(?:preload\/get_ad|wbapplua\/wbpullad\.lua))(?:\?|$), script-path=https://gh-proxy.com/https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/Weibo/WeiboPure.v23.js, requires-body=true, timeout=5, tag=WeiboPure-Splash
+http-response ^https?:\/\/m\.weibo\.cn\/c\/checkin\/ug\/v2\/signin\/signin, script-path=https://gh-proxy.com/https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/Weibo/WeiboPure.v23.js, requires-body=true, timeout=5, tag=WeiboPure-TaskCenter
+[Mitm]
+hostname = api.weibo.cn, mapi.weibo.com, weibointl.api.weibo.cn, dp.im.weibo.cn, m.weibo.cn, *.uve.weibo.com, tqt.weibo.cn, new.vip.weibo.cn, ai.s.weibo.com, sdkmonitor.biz.weibo.com
