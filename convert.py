@@ -279,11 +279,20 @@ def is_loon_native(url, text):
     return bool(re.search(r"^\s*(request|response)\s+if\s", text, re.M))
 
 
+def _mirror_url(u):
+    if not MIRROR or MIRROR.lower() == "off" or u.startswith(MIRROR):
+        return u
+    if u.startswith("https://raw.githubusercontent.com/"):
+        return MIRROR + u
+    if re.match(r"^https://github\.com/[^/\"'\s]+/[^/\"'\s]+/releases/download/", u):
+        return MIRROR + u
+    return u
+
+
 def mirror_all(text):
-    """Loon 原生文件只做 raw -> 镜像替换，其余一个字不改。"""
-    if not MIRROR or MIRROR.lower() == "off":
-        return text
-    return text.replace("https://raw.githubusercontent.com/", MIRROR + "https://raw.githubusercontent.com/")
+    """Loon 原生文件只做域名 -> 镜像替换，其余一个字不改。"""
+    return re.sub(r"https://(?:raw\.githubusercontent\.com|github\.com/[^/\s\"'()]+/[^/\s\"'()]+/releases/download)/[^\s\"')]+",
+                  lambda m: _mirror_url(m.group(0)), text)
 
 
 def convert(url, name=None):
