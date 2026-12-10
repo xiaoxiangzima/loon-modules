@@ -1,4 +1,5 @@
 # 输出名|上游地址
 # 输出名建议 ASCII；.lpx 或含 Loon 新语法的文件会被原样透传（不转换）
 ChinaTelecom|https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/plugin/split/partZ/ChinaTelecom.lpx
+ChinaMerchantsBank|https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/plugin/split/partZ/ChinaMerchantsBank.lpx
 WeiboPure|https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/WeiboPure.sgmodule
