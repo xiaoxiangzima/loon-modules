@@ -19,7 +19,15 @@
 中国电信|https://son.zhiaon.top/m/chinatelecom.sgmodule
 ```
 
-第二列必须是能直接下载到 `.sgmodule` 原文的地址。加完提交，等第二天定时任务，或者手动 Run 一次。
+第二列必须是能直接下载到源码的地址。加完提交，等第二天定时任务，或者手动 Run 一次。
+
+**优先找作者的 Loon 原生文件**（`.lpx` 或含 `request if ... then reject(...)` 新语法的文件）。这类文件转换器会原样透传，只把 `raw.githubusercontent.com` 换成镜像，不做任何语法改写——比从 Surge 模块转出来的更可靠。比如奶思（fmz200）的仓库：
+
+```
+ChinaTelecom|https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/plugin/split/partZ/ChinaTelecom.lpx
+```
+
+只有找不到 Loon 原生版时，才退回转 `.sgmodule`。
 
 ## 在 Loon 里导入
 
@@ -56,7 +64,9 @@ MIRROR=off python3 convert.py modules.txt loon
 
 ## 转换能力与边界
 
-能自动处理：
+遇到 `.lpx` 或含新语法的文件：原样透传，只替换镜像域名。
+
+从 Surge `.sgmodule` 转换时，能自动处理：
 
 - `[URL Rewrite]` → `[Rewrite]`，去掉 Surge 的 `- ` 连接符
 - `[Map Local]`：`tiny-gif` → `reject-img`，JSON → `reject-dict`，数组 → `reject-array`，其他 → `reject-200`
@@ -83,4 +93,4 @@ python3 convert.py modules.txt loon
 python3 verify.py loon
 ```
 
-`verify.py` 会检查：段落合法性、Surge 残留、每条正则能否编译、脚本参数是否都在 `[Argument]` 里声明、MITM 是否为空。有任何错误返回非 0，所以它能直接当 CI 门禁。
+`verify.py` 会检查：段落合法性、Surge 残留、每条正则能否编译（新旧两种 Rewrite 语法都认）、新语法动作是否合法（`reject(404)` / `reject_img(200)` 等）、脚本参数是否都在 `[Argument]` 里声明、MITM 是否为空。有任何错误返回非 0，所以它能直接当 CI 门禁。
