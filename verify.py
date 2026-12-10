@@ -82,7 +82,7 @@ def check(path):
                 if tok[1] == "-":
                     errs.append(f"L{i} Rewrite 残留 Surge 连接符 '- '")
         elif section == "script":
-            m2 = re.match(r"^(http-request|http-response)\s+(\S+)\s+script-path=(\S+)", s)
+            m2 = re.match(r"^(http-request|http-response)\s+(\S+)\s+.*script-path=(\S+)", s)
             if not m2:
                 errs.append(f"L{i} Script 行格式错误: {s[:60]}")
                 continue
