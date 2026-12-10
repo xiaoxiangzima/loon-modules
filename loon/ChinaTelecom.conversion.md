@@ -1,14 +1,13 @@
 # ChinaTelecom 转换报告
 
-源：https://son.zhiaon.top/m/chinatelecom.sgmodule
+源：https://raw.githubusercontent.com/fmz200/wool_scripts/main/Loon/plugin/split/partZ/ChinaTelecom.lpx
 
 | 项目 | 数量 |
 |---|---|
-| rule | 6 |
-| rewrite | 2 |
-| script | 0 |
-| argument | 0 |
-| mitm | 2 |
+| native | 1 |
+| rule | 1 |
+| rewrite | 1 |
+| mitm | 1 |
 
 ## 需要人工确认
-- URL Rewrite 去掉了 Surge 的 “- ” 连接符：^https?:\/\/cloud\.189\.cn\/include\/splash\/ - reject…
+- Loon 原生文件，未做语法转换，仅把 raw.githubusercontent 换成镜像
