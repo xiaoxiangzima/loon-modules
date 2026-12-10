@@ -273,8 +273,28 @@ def convert_mitm(lines, warn):
     return hosts
 
 
+def is_loon_native(url, text):
+    if url.lower().split("?")[0].endswith(".lpx"):
+        return True
+    return bool(re.search(r"^\s*(request|response)\s+if\s", text, re.M))
+
+
+def mirror_all(text):
+    """Loon 原生文件只做 raw -> 镜像替换，其余一个字不改。"""
+    if not MIRROR or MIRROR.lower() == "off":
+        return text
+    return text.replace("https://raw.githubusercontent.com/", MIRROR + "https://raw.githubusercontent.com/")
+
+
 def convert(url, name=None):
     text = fetch(url)
+    if is_loon_native(url, text):
+        plugin = mirror_all(text)
+        stats = {"native": 1}
+        for sec in re.findall(r"^\[(.+?)\]$", plugin, re.M):
+            stats[sec.strip().lower()] = stats.get(sec.strip().lower(), 0) + 1
+        return plugin, {"source": url, "stats": stats,
+                        "warnings": ["Loon 原生文件，未做语法转换，仅把 raw.githubusercontent 换成镜像"]}
     meta, sec = parse_sgmodule(text)
     plain, args, descs = clean_meta(meta)
     warn = []
@@ -377,9 +397,10 @@ def main():
         print(f"[OK] {name}: {report['stats']} warnings={len(report['warnings'])}")
 
     with open(os.path.join(outdir, "INDEX.md"), "w", encoding="utf-8") as f:
-        f.write("# 已转换插件\n\n| 插件 | Rule | Rewrite | Script | Argument | MITM | 待确认 |\n|---|---|---|---|---|---|---|\n")
+        f.write("# 已转换插件\n\n| 插件 | Rule | Rewrite | Script | Argument | MITM | 来源 | 待确认 |\n|---|---|---|---|---|---|---|---|\n")
         for name, s, wc in index:
-            f.write(f"| {name}.plugin | {s['rule']} | {s['rewrite']} | {s['script']} | {s['argument']} | {s['mitm']} | {wc} |\n")
+            f.write(f"| {name}.plugin | {s.get('rule', 0)} | {s.get('rewrite', 0)} | {s.get('script', 0)} | "
+                    f"{s.get('argument', 0)} | {s.get('mitm', 0)} | {'原生' if s.get('native') else '转换'} | {wc} |\n")
     if failed:
         print("\n失败：")
         for n, e in failed:
