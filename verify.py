@@ -14,6 +14,13 @@ POLICIES = {"DIRECT", "REJECT", "REJECT-IMG", "REJECT-DICT", "REJECT-ARRAY",
 RESIDUE = ["REJECT-NO-DROP", "pre-matching", "{{{", "%APPEND%", "script-update-interval",
            "[Map Local]", "[URL Rewrite]", "engine=jsc", "engine=webview", "{{{参数}}}"]
 
+# Loon 3.5.1 (978)+ 新语法允许的动作
+ACTIONS = re.compile(
+    r"^(reject|reject_img|reject_dict|reject_array|reject_200"
+    r"|reject\(\d+\)|reject_img\(\d+\)|reject_dict\(\d+\)|reject_array\(\d+\)"
+    r"|header(_add|_del|_replace|_replace_regex)?|302|307|308|mock(_response_body|_request_body)?)$"
+)
+
 
 def check(path):
     errs, warns = [], []
@@ -49,6 +56,20 @@ def check(path):
             elif parts[-1].strip() not in POLICIES and parts[-1].strip() != "no-resolve":
                 errs.append(f"L{i} 策略后出现异常字段 {parts[-1].strip()}")
         elif section == "rewrite":
+            m3 = re.match(r"^(request|response)\s+if\s+\$\{url}\s*~=\s*/(.+)/([imsx]*)\s+then\s+(\S+)$", s)
+            if m3:  # Loon 3.5.1 (978)+ 新语法
+                rewrites.append(m3.group(2))
+                try:
+                    re.compile(m3.group(2).replace("\\/", "/"))
+                except re.error as e:
+                    errs.append(f"L{i} Rewrite 正则无法编译: {e}")
+                act = m3.group(4)
+                if not ACTIONS.match(act):
+                    errs.append(f"L{i} 未知 Rewrite 动作 {act}")
+                continue
+            if re.search(r"\$\{url\}", s):
+                errs.append(f"L{i} 新语法格式不合法（缺 then 或动作）: {s[:70]}")
+                continue
             tok = s.split()
             if len(tok) < 2:
                 errs.append(f"L{i} Rewrite 行不完整: {s[:60]}")
