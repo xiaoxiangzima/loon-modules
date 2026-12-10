@@ -1,0 +1,2 @@
+# 输出名|上游地址
+中国电信|https://son.zhiaon.top/m/chinatelecom.sgmodule
