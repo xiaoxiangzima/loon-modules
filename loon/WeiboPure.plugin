@@ -1,9 +1,9 @@
 #!name = Hey微博！
-#!desc = v26：支持微博 16.12.0、微博轻享版 7.2.9。主要功能：去除开屏广告及点赞领钱等各类弹窗广告，去信息流、评论区广告，封掉任务中心，精简首页和我的页面。自定义：模块参数（隐藏顶栏推荐、屏蔽投票微博、精简评论区等）；轻享版另在「我 → 设置 → 极简模式」。
+#!desc = v28：支持微博 16.12.0、微博轻享版 7.2.9。主要功能：去除开屏广告及点赞领钱等各类弹窗广告，去信息流、评论区广告，封掉任务中心，精简首页和我的页面。自定义：模块参数（隐藏顶栏推荐、屏蔽投票微博、精简评论区等）；轻享版另在「我 → 设置 → 极简模式」。
 #!author = Hey-sayiwanna
 #!system = iOS,iPadOS
 #!tag = Surge去广告
-#!date = 2026-12-12
+#!date = 2026-12-15
 [Argument]
 隐藏顶栏推荐 = switch,false,tag=隐藏顶栏推荐,desc=隐藏顶栏推荐：0=保留顶栏「推荐」二字（默认），1=主版顶栏彻底隐藏「推荐」仅留「关注」
 锁定推荐频道 = switch,false,tag=锁定推荐频道,desc=锁定推荐频道：0=不锁定个人频道，你在App内可随时自由添加/删除/排序新频道，同时将频道自动刷新推迟60年并自动剔除微博大赏·精选等官方活动栏（默认推荐）；也可填 热门/实时/同城 强制固定
@@ -19,11 +19,21 @@
 [Rule]
 DOMAIN,gateway.im.weibo.cn,REJECT
 DOMAIN,gw.im.weibo.cn,REJECT
+DOMAIN,gw1.im.weibo.cn,REJECT
+DOMAIN,gw2.im.weibo.cn,REJECT
+DOMAIN,gw3.im.weibo.cn,REJECT
+DOMAIN,kylin.im.weibo.cn,REJECT
 DOMAIN,quicgateway.im.weibo.cn,REJECT
-AND,((IP-CIDR,116.133.8.132/32,no-resolve),(DEST-PORT,8080)),REJECT
-AND,((IP-CIDR,111.13.225.45/32,no-resolve),(DEST-PORT,8080)),REJECT
-AND,((IP-CIDR,49.7.37.32/32,no-resolve),(DEST-PORT,8080)),REJECT
-AND,((IP-CIDR,36.51.224.17/32,no-resolve),(DEST-PORT,8080)),REJECT
+DOMAIN,quic.im.weibo.cn,REJECT
+AND,((DOMAIN-SUFFIX,im.weibo.cn),(OR,((DEST-PORT,8080),(DEST-PORT,8070))),(NOT,((DOMAIN,api.im.weibo.cn))),(NOT,((DOMAIN,quicapi.im.weibo.cn)))),REJECT
+AND,((IP-CIDR,116.133.8.132/32,no-resolve),(OR,((DEST-PORT,8080),(DEST-PORT,8070)))),REJECT
+AND,((IP-CIDR,111.13.225.45/32,no-resolve),(OR,((DEST-PORT,8080),(DEST-PORT,8070)))),REJECT
+AND,((IP-CIDR,49.7.37.32/32,no-resolve),(OR,((DEST-PORT,8080),(DEST-PORT,8070)))),REJECT
+AND,((IP-CIDR,125.94.246.102/32,no-resolve),(OR,((DEST-PORT,8080),(DEST-PORT,8070)))),REJECT
+AND,((IP-CIDR,36.51.224.17/32,no-resolve),(OR,((DEST-PORT,8080),(DEST-PORT,8070)))),REJECT
+AND,((IP-CIDR,202.108.0.32/32,no-resolve),(OR,((DEST-PORT,8080),(DEST-PORT,8070)))),REJECT
+AND,((IP-CIDR,36.51.224.90/32,no-resolve),(OR,((DEST-PORT,8080),(DEST-PORT,8070)))),REJECT
+AND,((IP-CIDR,111.13.89.162/32,no-resolve),(OR,((DEST-PORT,8080),(DEST-PORT,8070)))),REJECT
 DOMAIN,dns.weibo.cn,REJECT
 DOMAIN,spotlight.sinaimg.cn,REJECT
 URL-REGEX,^http:\/\/(?:[0-9]+\.){3}[0-9]+(?:\/v?\d+)?\/(?:sign_)?(?:(?:d|ss)[46]?|resolve)\?appkey=,REJECT
@@ -31,6 +41,7 @@ DOMAIN-SUFFIX,api.touch-moblie.com,REJECT
 DOMAIN,huodong.weibo.cn,REJECT
 DOMAIN,adstrategy.biz.weibo.com,REJECT
 DOMAIN,kadmimage.biz.weibo.com,REJECT
+DOMAIN,brandvideo.biz.weibo.com,REJECT
 DOMAIN,adimg.uve.weibo.com,REJECT
 DOMAIN,adimg.vue.weibo.com,REJECT
 DOMAIN,fastimage.uve.weibo.com,REJECT
@@ -67,7 +78,7 @@ DOMAIN-SUFFIX,connect.qq.com,DIRECT
 ^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:!\/)?live\/media_homelist(?:\?|$) reject-dict
 ^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:!\/(?:task|ug)\/[\w\/]*|checkin\/(?:add|show|list|stream|popup|task|reward|info)|ug\/(?:checkin|task|gold|coin|incentive|welfare)\/[\w\/]*)(?:\?|$) reject-dict
 ^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:ad\/[\w\/]*|comments\/bullet_screens|statuses\/(?:container_positive|push_info|friends\/bubble)|ug\/(?:checkin\/(?:list|stream)|read\/redpacket\/config)|push\/(?:daily|info)|!\/multimedia\/video\/red_package\/[\w\/]*|video\/(?:redpacket|tiny_video_info_show)|photo\/info|vote\/get_vote_detail|account\/recommend_interesttags|profile\/recommend_popuser)(?:\?|$) reject-dict
-^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:!\/chaohua\/discovery\/home_bottom\/switch|!\/huati\/(?:discovery_home_bottom_getdotinfo|mobile_discovery_searchchange)|!\/wbox\/\w+\/(?:home_bottom_modal|home_bottom_toast|interest_category)|!\/(?:search\/finder_nav_polling|sug\/list\/finderchange|was\/finder\/searchbarchange)|search\/finder_nav_polling|hot\/hours_spotlight)(?:\?|$) reject-dict
+^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:!\/chaohua\/discovery\/home_bottom\/switch|!\/huati\/(?:discovery_home_bottom_getdotinfo|mobile_discovery_searchchange)|!\/wbox\/\w+\/(?:home_bottom_modal|home_bottom_toast|interest_category)|!\/(?:search\/finder_nav_polling|sug\/list\/finderchange|was\/finder\/searchbarchange)|search\/finder_nav_polling|hot\/hours_spotlight|!\/mi\/api\/sap)(?:\?|$) reject-dict
 ^https?:\/\/weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=get_coopen_ads(?:&|$) reject-dict
 ^https?:\/\/weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=get_searching_info(?:&|$) reject-dict
 ^https?:\/\/weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=(?:hot_search_users|treehole)(?:&|$) reject-dict
@@ -75,9 +86,9 @@ DOMAIN-SUFFIX,connect.qq.com,DIRECT
 ^https?:\/\/bootrealtime\.uve\.weibo\.com\/v\d+\/ad\/realtime reject-dict
 ^https?:\/\/sdkapp\.uve\.weibo\.com\/interface\/sdk\/(?:get-lbs-cell-info\.php|sdkconfig\.php) reject-dict
 [Script]
-http-response ^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:push\/active|account\/login|users\/show|device\/get|remind\/unread_count|client\/(?:publisher_list|abserver_list|get_grayfeature|interrupt|skin)|!\/client\/light_skin|checkin\/[\w\/]*|groups\/(?:allgroups(?:\/v\d+)?|timeline)|cardlist|page|0?flowpage|flowlist|searchall|search\/(?:finder|container_discover|container_timeline)|!\/huati\/discovery_home_bottom_channels|container\/(?:asyn|get_item)|statuses\/(?:(?!.*[?&]c=weicoabroad)(?:container_detail(?=\?|$)|extend|show|longtext_show_batch)|container_detail_(?:comment|mix|forward)|container_timeline(?:_hot|_topic|_topicpage|_unread)?|unread_hot_timeline|unread_friends_timeline|unread_topic_timeline|friends\/timeline|friends_timeline|repost_timeline|video_mixtimeline)|\w{5}\/(?:statuses_unread_hot_timeline|timeline|cardlist)|comments\/(?:build_comments|mix_comments)|(?!.*[?&]c=weicoabroad)profile\/(?:me|userinfo|container_timeline|statuses\/tab|dealatt)|(?!.*[?&]c=weicoabroad)like\/set_like|friendships\/(?:create|destroy)|direct_messages\/user_list|messageflow\/notice|video\/(?:remind_info|home_channels|detail_frame|comment_half_screen|flow_video_list|flow_stream|flow_stream_cache|tiny_stream_video_list|full_screen_stream|tiny_stream_mid_detail|community_tab))(?:\?|$), script-path=https://gh-proxy.com/https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/Weibo/WeiboPure.v26.js, requires-body=true, timeout=5, argument=[{隐藏顶栏推荐},{锁定推荐频道},{屏蔽投票微博},{热搜改单列},{精简评论区},{我的页宫格},{精简我的页},{精简消息页},{去除AI智搜},{轻享消息动态}], tag=WeiboPure-Main
-http-response ^https?:\/\/(?:weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=(?!(?:get_coopen_ads|get_searching_info|hot_search_users|treehole|get_feedback|show|user_footprint_new|forbid_footprint)(?:&|$))\w+|new\.vip\.weibo\.cn\/(?:aj\/(?:appicon|iconstyle)\/\w+|littleskin\/preview)|dp\.im\.weibo\.cn\/entrance(?:\?|$)), script-path=https://gh-proxy.com/https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/Weibo/WeiboPure.v26.js, requires-body=true, timeout=5, argument=[{隐藏顶栏推荐},{锁定推荐频道},{屏蔽投票微博},{热搜改单列},{精简评论区},{我的页宫格},{精简我的页},{精简消息页},{去除AI智搜},{轻享消息动态}], tag=WeiboPure-IntlAndVip
-http-response ^https?:\/\/(?:bootpreload\.uve\.weibo\.com\/v\d+\/ad\/preload|sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkad\.php|wbapp\.uve\.weibo\.com\/(?:preload\/get_ad|wbapplua\/wbpullad\.lua))(?:\?|$), script-path=https://gh-proxy.com/https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/Weibo/WeiboPure.v26.js, requires-body=true, timeout=5, tag=WeiboPure-Splash
-http-response ^https?:\/\/m\.weibo\.cn\/c\/(?:checkin\/ug\/v2\/signin\/signin|mecard\/cardv3), script-path=https://gh-proxy.com/https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/Weibo/WeiboPure.v26.js, requires-body=true, timeout=5, tag=WeiboPure-TaskCenter
+http-response ^https?:\/\/m?api\.weibo\.c(?:n|om)\/2\/(?:push\/active|account\/login|users\/show|device\/get|remind\/unread_count|client\/(?:publisher_list|abserver_list|get_grayfeature|interrupt|skin)|!\/client\/light_skin|checkin\/[\w\/]*|groups\/(?:allgroups(?:\/v\d+)?|timeline)|cardlist|page|0?flowpage|flowlist|searchall|search\/(?:finder|container_discover|container_timeline)|!\/huati\/discovery_home_bottom_channels|container\/(?:asyn|get_item)|statuses\/(?:(?!.*[?&]c=weicoabroad)(?:container_detail(?=\?|$)|extend|show|longtext_show_batch)|container_detail_(?:comment|mix|forward)|container_timeline(?:_hot|_topic|_topicpage|_unread)?|unread_hot_timeline|unread_friends_timeline|unread_topic_timeline|friends\/timeline|friends_timeline|repost_timeline|video_mixtimeline)|\w{5}\/(?:statuses_unread_hot_timeline|timeline|cardlist)|comments\/(?:build_comments|mix_comments)|(?!.*[?&]c=weicoabroad)profile\/(?:me|userinfo|container_timeline|statuses\/tab|dealatt)|(?!.*[?&]c=weicoabroad)like\/set_like|friendships\/(?:create|destroy)|direct_messages\/user_list|messageflow\/notice|video\/(?:remind_info|home_channels|detail_frame|comment_half_screen|flow_video_list|flow_stream|flow_stream_cache|tiny_stream_video_list|full_screen_stream|tiny_stream_mid_detail|community_tab))(?:\?|$), script-path=https://gh-proxy.com/https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/Weibo/WeiboPure.v28.js, requires-body=true, timeout=5, argument=[{隐藏顶栏推荐},{锁定推荐频道},{屏蔽投票微博},{热搜改单列},{精简评论区},{我的页宫格},{精简我的页},{精简消息页},{去除AI智搜},{轻享消息动态}], tag=WeiboPure-Main
+http-response ^https?:\/\/(?:weibointl\.api\.weibo\.c(?:n|om)\/portal\.php\?(?:.*&)?a=(?!(?:get_coopen_ads|get_searching_info|hot_search_users|treehole|get_feedback|show|user_footprint_new|forbid_footprint)(?:&|$))\w+|new\.vip\.weibo\.cn\/(?:aj\/(?:appicon|iconstyle)\/\w+|littleskin\/preview)|dp\.im\.weibo\.cn\/entrance(?:\?|$)), script-path=https://gh-proxy.com/https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/Weibo/WeiboPure.v28.js, requires-body=true, timeout=5, argument=[{隐藏顶栏推荐},{锁定推荐频道},{屏蔽投票微博},{热搜改单列},{精简评论区},{我的页宫格},{精简我的页},{精简消息页},{去除AI智搜},{轻享消息动态}], tag=WeiboPure-IntlAndVip
+http-response ^https?:\/\/(?:bootpreload\.uve\.weibo\.com\/v\d+\/ad\/preload|sdkapp\.uve\.weibo\.com\/interface\/sdk\/sdkad\.php|wbapp\.uve\.weibo\.com\/(?:preload\/get_ad|wbapplua\/wbpullad\.lua))(?:\?|$), script-path=https://gh-proxy.com/https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/Weibo/WeiboPure.v28.js, requires-body=true, timeout=5, tag=WeiboPure-Splash
+http-response ^https?:\/\/m\.weibo\.cn\/c\/(?:checkin\/ug\/v2\/signin\/signin|mecard\/cardv3), script-path=https://gh-proxy.com/https://raw.githubusercontent.com/Hey-sayiwanna/Surge-Modules/main/Weibo/WeiboPure.v28.js, requires-body=true, timeout=5, tag=WeiboPure-TaskCenter
 [Mitm]
 hostname = api.weibo.cn, mapi.weibo.com, weibointl.api.weibo.cn, dp.im.weibo.cn, m.weibo.cn, *.uve.weibo.com, tqt.weibo.cn, new.vip.weibo.cn, ai.s.weibo.com, sdkmonitor.biz.weibo.com
